@@ -1,4 +1,9 @@
-import { doc, getDocFromServer } from "firebase/firestore";
+import {
+  doc,
+  getDocFromServer,
+  writeBatch,
+  runTransaction,
+} from "firebase/firestore";
 
 import { db } from "./firebase";
 import type { Room } from "../types";
@@ -100,7 +105,10 @@ function validateRooms(data: unknown): Room[] {
   return data as Room[];
 }
 
-export async function loadHome(): Promise<Room[]> {
+export async function loadHome(): Promise<{
+  rooms: Room[];
+  revision: string;
+}> {
   const headRef = doc(db, "family", "head");
   const headSnapshot = await getDocFromServer(headRef);
 
@@ -145,5 +153,52 @@ export async function loadHome(): Promise<Room[]> {
 
   const data: unknown = JSON.parse(json);
 
-  return validateRooms(data);
+  return {
+    rooms: validateRooms(data),
+    revision: rev,
+  };
+}
+export async function saveHome(
+  rooms: Room[],
+  expectedRevision: string,
+): Promise<string> {
+  validateRooms(rooms);
+
+  const json = JSON.stringify(rooms);
+  const parts = json.match(/[\s\S]{1,180000}/gu) ?? [];
+
+  if (parts.length === 0 || parts.length > 400) {
+    throw new Error("גודל הנתונים אינו תקין");
+  }
+
+  const headRef = doc(db, "family", "head");
+  const current = await getDocFromServer(headRef);
+
+  if (current.data()?.rev !== expectedRevision) {
+    throw new Error("הנתונים השתנו במכשיר אחר. יש לטעון אותם מחדש.");
+  }
+
+  const rev = crypto.randomUUID();
+  const batch = writeBatch(db);
+
+  parts.forEach((text, index) => {
+    batch.set(doc(db, "familyVersions", rev, "parts", String(index)), { text });
+  });
+
+  await batch.commit();
+
+  await runTransaction(db, async (transaction) => {
+    const head = await transaction.get(headRef);
+
+    if (head.data()?.rev !== expectedRevision) {
+      throw new Error("בוצע שינוי במכשיר אחר. השמירה בוטלה.");
+    }
+
+    transaction.set(headRef, {
+      rev,
+      count: parts.length,
+    });
+  });
+
+  return rev;
 }

@@ -1,0 +1,165 @@
+.editable-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.editable-text p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.editable-text textarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--text);
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.edit-button,
+.primary-button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.edit-button,
+.secondary-button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--primary-dark);
+}
+
+.primary-button {
+  border: 0;
+  background: var(--primary-dark);
+  color: white;
+}
+
+.primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.draft-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #fff3d9;
+  color: #795b28;
+  border-bottom: 1px solid #e7d4ac;
+}
+.app {
+  padding-bottom: 100px;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-around;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 10px 4px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 20px #00000008;
+}
+
+.bottom-nav a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 4px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 12px;
+}
+
+.bottom-nav a.active {
+  color: var(--primary-dark);
+  font-weight: bold;
+  background: #e8ede3;
+  border-radius: 14px;
+}
+
+.form-grid {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.form-grid label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.form-grid input,
+.form-grid select,
+.form-grid textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background);
+  color: var(--text);
+}
+
+.task-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.task-heading strong {
+  flex: 1;
+}
+
+.task-heading input {
+  width: 21px;
+  height: 21px;
+  accent-color: var(--primary-dark);
+}
+
+.delete-button {
+  border: 0;
+  background: transparent;
+  color: #b65b50;
+  padding: 8px;
+}
+
+details summary {
+  cursor: pointer;
+  color: var(--primary-dark);
+  margin-top: 12px;
+}
+
+.draft-banner {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+}

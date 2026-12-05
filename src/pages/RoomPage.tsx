@@ -10,6 +10,7 @@ import {
   History,
   NotebookPen,
 } from "lucide-react";
+import EditableText from "../components/EditableText";
 
 import { useParams, useNavigate } from "react-router-dom";
 import type { Room } from "../types";
@@ -18,9 +19,10 @@ import { formatMoney, roomProgress } from "../utils/calculations";
 
 interface RoomPageProps {
   rooms: Room[];
+  onEditRoom: (index: number, changes: Partial<Room>) => void;
 }
 
-export default function RoomPage({ rooms }: RoomPageProps) {
+export default function RoomPage({ rooms, onEditRoom }: RoomPageProps) {
   const { id } = useParams();
   const navigate = useNavigate();
   const index = Number(id);
@@ -73,7 +75,12 @@ export default function RoomPage({ rooms }: RoomPageProps) {
         <h2>
           <Lightbulb /> החזון שלנו
         </h2>
-        <p>{room.vision || "טרם הוגדר חזון"}</p>
+        <EditableText
+          key={`${index}-vision`}
+          value={room.vision}
+          placeholder="טרם הוגדר חזון"
+          onSave={(vision) => onEditRoom(index, { vision })}
+        />
       </section>
 
       {galleries.map(({ title, photos, Icon }) => (
@@ -101,14 +108,24 @@ export default function RoomPage({ rooms }: RoomPageProps) {
         <h2>
           <Ruler /> מידות החדר והריהוט
         </h2>
-        <p>{room.dimensions || "טרם הוזנו מידות"}</p>
+        <EditableText
+          key={`${index}-dimensions`}
+          value={room.dimensions}
+          placeholder="טרם הוזנו מידות"
+          onSave={(dimensions) => onEditRoom(index, { dimensions })}
+        />
       </section>
 
       <section className="detail-section">
         <h2>
           <NotebookPen /> הערות ורעיונות
         </h2>
-        <p>{room.notes || "אין הערות עדיין"}</p>
+        <EditableText
+          key={`${index}-notes`}
+          value={room.notes}
+          placeholder="אין הערות עדיין"
+          onSave={(notes) => onEditRoom(index, { notes })}
+        />
       </section>
 
       <section className="detail-section">

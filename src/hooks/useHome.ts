@@ -12,6 +12,7 @@ import { loadHome } from "../services/homeService";
 export function useHome() {
   const [user, setUser] = useState<User | null>(null);
   const [rooms, setRooms] = useState<Room[]>([]);
+  const [revision, setRevision] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -34,7 +35,8 @@ export function useHome() {
           const data = await loadHome();
 
           if (active && currentRequest === requestId) {
-            setRooms(data);
+            setRooms(data.rooms);
+            setRevision(data.revision);
           }
         }
       } catch (err) {
@@ -71,10 +73,10 @@ export function useHome() {
       setError(err instanceof Error ? err.message : "היציאה נכשלה");
     }
   }
-
   return {
     user,
     rooms,
+    revision,
     loading,
     error,
     login,
