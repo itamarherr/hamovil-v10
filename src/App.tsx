@@ -1,3 +1,10 @@
+import { BudgetPage, ShoppingPage, IdeasPage } from "./pages/Extras";
+import { createRoom } from "./data/rooms";
+import { addHistory } from "./utils/roomUpdates";
+import { useEffect } from "react";
+import { doc, onSnapshot } from "firebase/firestore";
+import { db } from "./services/firebase";
+import { loadHome, validateRooms } from "./services/homeService";
 import { useState } from "react";
 import BottomNav from "./components/BottomNav";
 import TasksPage from "./pages/TasksPage";
@@ -38,9 +45,23 @@ function Workspace({
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
 
-  const { rooms, isDirty, editRoom, discardChanges } =
+  const { rooms, isDirty, editRoom: rawEditRoom, discardChanges, replaceRooms } =
     useHomeEditor(savedRooms);
 
+  function editRoom(index:number, changes:Partial<Room>){
+    const room=rooms[index]; if(!room||saving)return;
+    rawEditRoom(index,{...changes,history:addHistory(room,`עדכון: ${Object.keys(changes).join(", ")}`).history});
+  }
+  useEffect(()=>{
+    if(isDirty||saving)return;
+    let active=true; let request=0;
+    const unsubscribe=onSnapshot(doc(db,"family","head"),snapshot=>{
+      if(snapshot.metadata.hasPendingWrites||snapshot.data()?.rev===currentRevision)return;
+      const id=++request;
+      void loadHome().then(data=>{if(active&&id===request){setSavedRooms(data.rooms);setCurrentRevision(data.revision);}}).catch(()=>{if(active)setMessage("סנכרון נכשל; נסו לרענן");});
+    },()=>{if(active)setMessage("סנכרון אינו זמין");});
+    return ()=>{active=false;unsubscribe();};
+  },[isDirty,saving,currentRevision]);
   async function handleSave() {
     if (!isDirty || saving) return;
 
@@ -133,35 +154,24 @@ function Workspace({
 
           <Route
             path="/shopping"
-            element={
-              <main className="room-page">
-                <h1>קניות</h1>
-              </main>
-            }
+            element={<ShoppingPage rooms={rooms} onEditRoom={editRoom} />}
           />
 
           <Route
             path="/budget"
-            element={
-              <main className="room-page">
-                <h1>תקציב</h1>
-              </main>
-            }
+            element={<BudgetPage rooms={rooms} onEditRoom={editRoom} />}
           />
 
           <Route
             path="/ideas"
-            element={
-              <main className="room-page">
-                <h1>רעיונות DIY</h1>
-              </main>
-            }
+            element={<IdeasPage rooms={rooms} onEditRoom={editRoom} />}
           />
           <Route
             path="/"
             element={
               <HomePage
                 rooms={rooms}
+                onAddRoom={()=>{const name=prompt("שם החלל החדש")?.trim();if(name&&!rooms.some(r=>r.name===name))replaceRooms([...rooms,createRoom(name)]);}}
                 onRoomClick={(index) => navigate(`/room/${index}`)}
               />
             }
@@ -187,6 +197,7 @@ function Workspace({
             element={<button onClick={() => navigate("/")}>חזרה לבית</button>}
           />
         </Routes>
+        <section className="detail-section backup-tools"><button className="secondary-button" onClick={()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(rooms)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="home-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>גיבוי JSON</button><label className="photo-upload">שחזור גיבוי<input type="file" accept=".json,application/json" onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;try{const data=validateRooms(JSON.parse(await file.text()));if(data.length&&confirm("להחליף את הנתונים המקומיים בגיבוי? השינוי יישמר בענן רק לאחר אישור."))replaceRooms(data);}catch{alert("קובץ גיבוי לא תקין");}}}/></label></section>
         <BottomNav />
       </fieldset>
     </div>

@@ -163,3 +163,4 @@ details summary {
   top: 0;
   z-index: 90;
 }
+.extra-item{border-top:1px solid var(--border);padding-top:12px;margin-top:12px}.photo-upload{display:block;padding:10px;color:var(--primary-dark);font-weight:bold}.photo-upload input{display:block;max-width:100%;font-size:12px}.comparison{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:12px}.comparison img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#eee}.backup-tools{margin:16px}.detail-row input{max-width:45%;padding:8px}.form-grid input[type=checkbox]{width:auto}

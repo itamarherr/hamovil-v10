@@ -19,7 +19,7 @@ function isPhoto(value: unknown): boolean {
   );
 }
 
-function validateRooms(data: unknown): Room[] {
+export function validateRooms(data: unknown): Room[] {
   if (!Array.isArray(data)) {
     throw new Error("מבנה הנתונים אינו תקין");
   }
@@ -179,13 +179,11 @@ export async function saveHome(
   }
 
   const rev = crypto.randomUUID();
-  const batch = writeBatch(db);
-
-  parts.forEach((text, index) => {
-    batch.set(doc(db, "familyVersions", rev, "parts", String(index)), { text });
-  });
-
-  await batch.commit();
+  for(let offset=0;offset<parts.length;offset+=10){
+    const batch=writeBatch(db);
+    parts.slice(offset,offset+10).forEach((text,i)=>batch.set(doc(db,"familyVersions",rev,"parts",String(offset+i)),{text}));
+    await batch.commit();
+  }
 
   await runTransaction(db, async (transaction) => {
     const head = await transaction.get(headRef);

@@ -13,10 +13,11 @@ import {
 
 interface HomePageProps {
   rooms: Room[];
+  onAddRoom:()=>void;
   onRoomClick: (index: number) => void;
 }
 
-export default function HomePage({ rooms, onRoomClick }: HomePageProps) {
+export default function HomePage({ rooms, onRoomClick, onAddRoom }: HomePageProps) {
   const [collapsed, setCollapsed] = useState<string[]>([]);
 
   const budget = calculateBudget(rooms);
@@ -76,6 +77,7 @@ export default function HomePage({ rooms, onRoomClick }: HomePageProps) {
         </div>
       </div>
 
+      <button className="primary-button" onClick={onAddRoom}>הוספת חלל</button>
       {groups.map((group) => {
         const groupRooms = rooms
           .map((room, index) => ({ room, index }))

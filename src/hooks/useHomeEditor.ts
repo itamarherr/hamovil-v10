@@ -27,6 +27,7 @@ export function useHomeEditor(originalRooms: Room[]) {
   }
 
   return {
+    replaceRooms: setDraft,
     rooms,
     isDirty,
     editRoom,

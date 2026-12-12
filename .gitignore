@@ -33,3 +33,4 @@ backups/
 # Operating system
 .DS_Store
 Thumbs.db
+*.zip

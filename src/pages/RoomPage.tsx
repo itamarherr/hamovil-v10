@@ -1,3 +1,6 @@
+import { useState } from "react";
+import PhotoGallery from "../components/PhotoGallery";
+import type { PhotoCategory, Priority } from "../types";
 import {
   ArrowRight,
   Camera,
@@ -27,6 +30,7 @@ export default function RoomPage({ rooms, onEditRoom }: RoomPageProps) {
   const navigate = useNavigate();
   const index = Number(id);
   const room = rooms[index];
+  const [comparison,setComparison]=useState(50);
 
   if (!room) {
     return (
@@ -40,17 +44,17 @@ export default function RoomPage({ rooms, onEditRoom }: RoomPageProps) {
   const galleries = [
     {
       title: "המצב הקיים",
-      photos: room.before,
+      photos: room.before, category: "before" as PhotoCategory,
       Icon: Camera,
     },
     {
       title: "הדמיות AI",
-      photos: room.after,
+      photos: room.after, category: "after" as PhotoCategory,
       Icon: Sparkles,
     },
     {
       title: "לוח השראה",
-      photos: room.inspiration,
+      photos: room.inspiration, category: "inspiration" as PhotoCategory,
       Icon: Lightbulb,
     },
   ];
@@ -64,7 +68,8 @@ export default function RoomPage({ rooms, onEditRoom }: RoomPageProps) {
 
       <div className="room-hero">
         <h1>{room.name}</h1>
-        <p>עדיפות: {room.priority}</p>
+        <EditableText key={`${index}-name`} value={room.name} onSave={name=>{if(name.trim()&&!rooms.some((r,i)=>i!==index&&r.name===name.trim()))onEditRoom(index,{name:name.trim()});}}/>
+        <label>עדיפות <select value={room.priority} onChange={e=>onEditRoom(index,{priority:e.target.value as Priority})}>{["נמוך","רגיל","גבוה","דחוף"].map(x=><option key={x}>{x}</option>)}</select></label>
 
         <progress max={100} value={roomProgress(room)} />
 
@@ -83,24 +88,14 @@ export default function RoomPage({ rooms, onEditRoom }: RoomPageProps) {
         />
       </section>
 
-      {galleries.map(({ title, photos, Icon }) => (
+      {room.before[0]&&room.after[0]&&<section className="detail-section"><h2>לפני ואחרי</h2><div className="comparison"><img src={room.before[0]} alt="לפני"/><img src={room.after[0]} alt="אחרי" style={{clipPath:`inset(0 ${100-comparison}% 0 0)`}}/></div><input aria-label="השוואת תמונות" type="range" min="0" max="100" value={comparison} onChange={e=>setComparison(Number(e.target.value))}/></section>}
+      {galleries.map(({ title, photos, Icon, category }) => (
         <section className="detail-section" key={title}>
           <h2>
             <Icon /> {title}
           </h2>
 
-          {photos.length > 0 ? (
-            <div className="photo-grid">
-              {photos.map((photo, i) => (
-                <img key={i} src={photo} alt={`${title} ${i + 1}`} />
-              ))}
-            </div>
-          ) : (
-            <div className="empty-gallery">
-              <Icon size={36} />
-              <p>אין תמונות להצגה כרגע</p>
-            </div>
-          )}
+          <PhotoGallery key={`${index}-${category}`} photos={photos} title={title} onChange={photos=>onEditRoom(index,{[category]:photos})}/>
         </section>
       ))}
 
@@ -133,6 +128,7 @@ export default function RoomPage({ rooms, onEditRoom }: RoomPageProps) {
           <ListChecks /> משימות
         </h2>
 
+        <button className="primary-button" onClick={()=>navigate("/tasks")}>ניהול משימות</button>
         {room.tasks.length === 0 && <p>אין משימות עדיין</p>}
 
         {room.tasks.map((task, i) => (
@@ -150,12 +146,12 @@ export default function RoomPage({ rooms, onEditRoom }: RoomPageProps) {
 
         <div className="detail-row">
           <span>תקציב מתוכנן</span>
-          <strong>{formatMoney(room.budget)}</strong>
+          <input aria-label="תקציב" type="number" min="0" value={room.budget} onChange={e=>onEditRoom(index,{budget:Math.max(0,Number(e.target.value)||0)})}/>
         </div>
 
         <div className="detail-row">
           <span>הוצאות בפועל</span>
-          <strong>{formatMoney(room.spent)}</strong>
+          <input aria-label="הוצאות" type="number" min="0" value={room.spent} onChange={e=>onEditRoom(index,{spent:Math.max(0,Number(e.target.value)||0)})}/>
         </div>
 
         <div className="detail-row">
@@ -169,6 +165,7 @@ export default function RoomPage({ rooms, onEditRoom }: RoomPageProps) {
           <ShoppingCart /> רשימת קניות
         </h2>
 
+        <button className="primary-button" onClick={()=>navigate(`/shopping?room=${index}`)}>ניהול קניות</button>
         {room.shopping.length === 0 && <p>אין מוצרים ברשימה</p>}
 
         {room.shopping.map((item, i) => (
